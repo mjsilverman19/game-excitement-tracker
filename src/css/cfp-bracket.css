@@ -1,0 +1,123 @@
+#cfpOpen, #cfp button, #cfp select {
+    background: var(--bg-elevated);
+    color: var(--color-primary);
+    font: 600 13px var(--font-body);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+#cfpOpen { display: none; margin-top: 14px; gap: 8px; align-items: center; }
+#mainContent:has(#cfbOption.active) #cfpOpen { display: inline-flex; }
+#cfpOpen:hover, #cfp button:hover { background: var(--bg-hover); }
+body:has(#cfp[open]) { overflow: hidden; }
+#cfp {
+    margin: auto;
+    width: min(1140px, 96vw);
+    max-width: 96vw;
+    max-height: 95dvh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 22px 70px #091a1440;
+}
+#cfp::backdrop { background: #081a13ed; }
+#cfp header, .cfp-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 24px;
+}
+#cfp header { background: var(--bg-hero); color: var(--text-on-hero); }
+#cfp h2 { font: 600 32px/1.05 var(--font-display); margin-right: auto; }
+#cfp #cfpClose { color: inherit; font-size: 26px; background: transparent; padding: 0; border: 0; width: 36px; height: 36px; }
+.cfp-tools { justify-content: space-between; color: var(--text-secondary); font-size: 14px; min-height: 68px; }
+#cfpToggle { flex-shrink: 0; }
+.cfp-scroll { overflow-x: auto; padding: 0 24px 20px; }
+.cfp-tree {
+    --wire: var(--border-primary);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    min-width: 980px;
+    gap: 32px;
+}
+.cfp-tree h3 {
+    font: 600 13px var(--font-body);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--wire);
+    padding: 8px 0;
+}
+.cfp-round { height: 528px; display: grid; grid-auto-rows: 1fr; align-items: center; position: relative; }
+.cfp-match {
+    background: var(--bg-elevated);
+    border: 1px solid var(--wire);
+    border-radius: 10px;
+    padding: 8px 12px 0;
+    position: relative;
+    box-shadow: 0 2px 4px #14201a08;
+}
+.cfp-team { display: flex; gap: 8px; align-items: center; height: 30px; font-size: 15px; }
+.cfp-seed { font: 12px var(--font-mono); color: var(--text-secondary); width: 18px; text-align: center; }
+.cfp-team strong, .cfp-team small { margin-left: auto; }
+.cfp-team small { color: var(--text-secondary); font-size: 11px; text-transform: uppercase; }
+.cfp-won { font-weight: 700; color: var(--color-primary); }
+.cfp-tbd { font-size: 13px; color: var(--text-secondary); }
+.cfp-match footer {
+    border-top: 1px solid var(--border-secondary);
+    margin-top: 4px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+.cfp-match b { color: var(--color-primary); }
+#cfp .cfp-match button { margin-left: auto; padding: 8px 0; font-size: 12px; border: none; text-decoration: underline; }
+.cfp-champ {
+    position: absolute;
+    top: calc(50% + 70px);
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--text-on-hero);
+    background: var(--bg-hero);
+    text-align: center;
+    font: 600 18px var(--font-display);
+}
+/* First-round winners meet a bye. Each subsequent pair converges halfway. */
+.cfp-tree section:not(:last-child) .cfp-match::after,
+.cfp-tree section:nth-child(n+3) .cfp-match::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 16px;
+    border-top: 2px solid var(--wire);
+}
+.cfp-tree section:first-child .cfp-match::after { width: 32px; }
+.cfp-tree section:nth-child(n+3) .cfp-match::before { left: -17px; }
+.cfp-tree section:is(:nth-child(2), :nth-child(3)) .cfp-match::after {
+    box-sizing: border-box;
+    height: 67px;
+    border-right: 2px solid var(--wire);
+}
+.cfp-tree section:nth-child(3) .cfp-match::after { height: 133px; }
+.cfp-tree section:is(:nth-child(2), :nth-child(3)) .cfp-match:nth-child(even)::after {
+    top: auto;
+    bottom: calc(50% - 2px);
+    border-top: 0;
+    border-bottom: 2px solid var(--wire);
+}
+@media (max-width: 700px) {
+    #cfp header, .cfp-tools { gap: 8px; padding: 12px; }
+    #cfp h2 { font-size: 21px; }
+    #cfp select, #cfpToggle { font-size: 12px; padding: 8px 6px; }
+    .cfp-tools { font-size: 12px; }
+    .cfp-scroll { padding: 0 12px 12px; scroll-snap-type: x proximity; scroll-padding-left: 12px; }
+    .cfp-tree { grid-template-columns: repeat(4, min(74vw, 290px)); width: max-content; min-width: 100%; }
+    .cfp-tree section { scroll-snap-align: start; }
+}

@@ -1,3 +1,4 @@
+import { initBracket } from './components/cfp-bracket.js';
 import { initLiveGames, startLiveGames, stopLiveGames } from './components/live-games.js';
 import { beginLoad } from './services/load-state.js';
 import { ALGORITHM_CONFIG, getTier, NFL_PLAYOFF_ROUNDS, isNFLPlayoffRound, getNextNFLPlayoffRound, getPrevNFLPlayoffRound } from '../../shared/algorithm-config.js';
@@ -74,6 +75,7 @@ window.getTier = getTier;
             updateSpoilerControl();
             updateSavedCount();
             attachEventListeners();
+            initBracket();
             initNavigation();
             initLiveGames();
 
