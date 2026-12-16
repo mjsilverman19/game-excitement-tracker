@@ -2,16 +2,8 @@ name: Generate Static Game Data
 
 on:
   schedule:
-    # NFL: Tuesday 10 AM UTC (5 AM EST, after Monday Night Football)
-    - cron: '0 10 * 9-12,1-2 2'
-    # CFB: Daily during regular season, including Sunday/Monday spillover games
-    - cron: '0 8 * 8-11 *'
-    # CFB: Daily 10 AM UTC (5 AM EST) during bowl/playoff season (Dec-Jan)
-    - cron: '0 10 * 12,1 *'
-    # NBA: Daily 10 AM UTC (5 AM EST, after West Coast games)
-    - cron: '0 10 * 10-12,1-6 *'
-    # MLB: Daily 11 AM UTC (7 AM EDT, after late West Coast/extra-inning games)
-    - cron: '0 11 * 3-10 *'
+    # Select all in-season sports in the determine step.
+    - cron: '15 11 * * *'
   push:
     paths:
       - '.github/trigger-generate.json'
@@ -34,12 +26,19 @@ on:
         required: false
         default: 'current'
 
+concurrency:
+  group: generate-static-data-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -68,8 +67,13 @@ jobs:
 
           # Push trigger via trigger file
           if [ "${{ github.event_name }}" = "push" ]; then
-            TRIGGER_FILE=".github/trigger-generate.json"
-            if [ -f "$TRIGGER_FILE" ]; then
+            # Read the request from the triggering commit, even after waiting in queue.
+            if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+              git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+            fi
+            TRIGGER_FILE="$RUNNER_TEMP/trigger-generate.json"
+            if git cat-file -e "$GITHUB_SHA:.github/trigger-generate.json" 2>/dev/null; then
+              git show "$GITHUB_SHA:.github/trigger-generate.json" > "$TRIGGER_FILE"
               SPORT=$(cat "$TRIGGER_FILE" | jq -r '.sport // "all"')
               FORCE=$(cat "$TRIGGER_FILE" | jq -r '.force // "true"')
               SCOPE=$(cat "$TRIGGER_FILE" | jq -r '.scope // "current"')
